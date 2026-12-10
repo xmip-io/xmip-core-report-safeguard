@@ -16,5 +16,9 @@ path = "src/lib.rs"
 # probes, and what every regulation module reads (ADR-0072).
 report = { workspace = true }
 
+[dev-dependencies]
+# The installation every test composes (`report::fixture`).
+report = { workspace = true, features = ["test-support"] }
+
 [lints]
 workspace = true

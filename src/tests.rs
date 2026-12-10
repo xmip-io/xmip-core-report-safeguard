@@ -63,8 +63,8 @@ impl Regulation for Cited {
 
 const AUDITED: &str = "[audit]\nstorage = \"sqlite\"\nconnection = \"a.sqlite\"\n";
 
-fn probed(tables: &str) -> Probed {
-    Composed::of(tables).probed_with(Box::new(Cited))
+fn probed(composed: &Composed) -> Probed<'_> {
+    composed.probed_with(&Cited)
 }
 
 #[test]
@@ -74,7 +74,8 @@ fn every_safeguard_names_itself_once_cites_and_judges_nothing() {
 
 #[test]
 fn what_is_logged_and_who_is_known_are_evidence_and_the_rest_gaps() {
-    let probed = probed(&format!("{AUDITED}{LOCATIONS}"));
+    let composed = Composed::of(&format!("{AUDITED}{LOCATIONS}"));
+    let probed = probed(&composed);
     let states: Vec<(&str, State)> = probed.rows().map(|row| (row.name, row.state)).collect();
     assert_eq!(
         states,
@@ -102,7 +103,8 @@ fn what_is_logged_and_who_is_known_are_evidence_and_the_rest_gaps() {
 
 #[test]
 fn a_retention_says_what_is_asked_and_both_ways_on() {
-    let probed = probed("");
+    let composed = Composed::of("");
+    let probed = probed(&composed);
     let kept = &probed
         .requirement("Logs kept a year")
         .expect("found")
@@ -118,7 +120,8 @@ fn a_retention_says_what_is_asked_and_both_ways_on() {
 #[test]
 fn access_by_role_rests_on_each_list_that_names_anyone() {
     let operate = "[operate]\nobservers = [\"desk\"]\noperators = [\"ops-1\", \"ops-2\"]\n";
-    let probed = probed(operate);
+    let composed = Composed::of(operate);
+    let probed = probed(&composed);
     let roles = &probed.requirement("Access by role").expect("found").finding;
     assert_eq!(
         roles.behind(),
@@ -127,7 +130,8 @@ fn access_by_role_rests_on_each_list_that_names_anyone() {
             Behind::setting("operate.operators", "ops-1, ops-2"),
         ]
     );
-    let none = self::probed("");
+    let composed = Composed::of("");
+    let none = self::probed(&composed);
     let closed = &none.requirement("Access by role").expect("found").finding;
     assert_eq!(closed.state(), State::Evidence);
     assert!(
@@ -139,7 +143,8 @@ fn access_by_role_rests_on_each_list_that_names_anyone() {
 
 #[test]
 fn the_approver_is_named_in_what_is_found_and_what_closes_it() {
-    let probed = probed("");
+    let composed = Composed::of("");
+    let probed = probed(&composed);
     let approved = &probed
         .requirement("Approved cryptography")
         .expect("found")

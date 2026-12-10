@@ -7,6 +7,7 @@ use report::{Action, Behind, Finding, Installation, Requirement};
 
 /// Each caller known by an identity of its own. Evidence, resting on the
 /// records that say how.
+#[derive(Clone, Copy, Debug)]
 pub struct Identified {
     /// Where the regulation asks it.
     pub citation: &'static str,
@@ -21,14 +22,14 @@ impl Requirement for Identified {
         self.citation
     }
 
-    fn probe(&self, _: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, _: &'a dyn Installation) -> Finding<'a> {
         Finding::evidence(
             "Every caller is known by an identity of its own: a person by the operator \
              certificate issued to them (ADR-0034), a program by the account its process runs as \
              (ADR-0009), and each node by its own certificate in Xmip's mutual TLS (ADR-0063). \
              Every act is audited with the identity that gave it (ADR-0062).",
             ["ADR-0009", "ADR-0034", "ADR-0063"]
-                .map(|record| Behind::Record(record.to_string()))
+                .map(Behind::Record)
                 .to_vec(),
         )
     }
@@ -36,6 +37,7 @@ impl Requirement for Identified {
 
 /// Access by role: each caller named in `[operate]` holds its role, and one
 /// no list names holds none. Evidence, resting on the lists.
+#[derive(Clone, Copy, Debug)]
 pub struct Roles {
     /// Where the regulation asks it.
     pub citation: &'static str,
@@ -50,7 +52,7 @@ impl Requirement for Roles {
         self.citation
     }
 
-    fn probe(&self, installation: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, installation: &'a dyn Installation) -> Finding<'a> {
         let behind = granted(installation);
         if behind.is_empty() {
             return Finding::evidence(
@@ -70,6 +72,7 @@ impl Requirement for Roles {
 
 /// A second factor: Xmip asks none of its own (open problem 464), so always
 /// a gap, closed today where the operator's identity is held.
+#[derive(Clone, Copy, Debug)]
 pub struct SecondFactor {
     /// Where the regulation asks it.
     pub citation: &'static str,
@@ -84,7 +87,7 @@ impl Requirement for SecondFactor {
         self.citation
     }
 
-    fn probe(&self, _: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, _: &'a dyn Installation) -> Finding<'a> {
         Finding::gap(
             "An operator reaches what a node keeps by an operator certificate or the account its \
              process runs as (ADR-0009); Xmip asks no second factor of its own.",

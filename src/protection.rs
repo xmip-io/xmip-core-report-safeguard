@@ -6,6 +6,7 @@ use report::{Action, Finding, Installation, Requirement};
 
 /// What is kept, backed up and restored: a standby copies, and is no
 /// backup. A gap closed outside Xmip, resting on the Storage nodes listed.
+#[derive(Clone, Copy, Debug)]
 pub struct Backup {
     /// Where the regulation asks it.
     pub citation: &'static str,
@@ -20,7 +21,7 @@ impl Requirement for Backup {
         self.citation
     }
 
-    fn probe(&self, installation: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, installation: &'a dyn Installation) -> Finding<'a> {
         Finding::gap(
             "A standby Storage node copies its primary's writes behind it (ADR-0056), so what \
              the installation keeps outlives the loss of one machine. A standby is no backup: a \
@@ -38,6 +39,7 @@ impl Requirement for Backup {
 
 /// Cryptography an authority approved: Xmip's is not on its list, so a gap
 /// closed outside Xmip.
+#[derive(Clone, Copy, Debug)]
 pub struct ApprovedCryptography {
     /// Where the regulation asks it.
     pub citation: &'static str,
@@ -54,7 +56,7 @@ impl Requirement for ApprovedCryptography {
         self.citation
     }
 
-    fn probe(&self, _: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, _: &'a dyn Installation) -> Finding<'a> {
         Finding::gap(
             format!(
                 "Xmip's TLS and the sealing of what it keeps use the cryptography Xmip is built \

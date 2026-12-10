@@ -6,6 +6,7 @@ use report::{Action, Finding, Installation, Requirement};
 /// What happens logged: the audit every Xmip program keeps, each record
 /// chained to the one before it. Evidence, resting on where the node keeps
 /// its audit.
+#[derive(Clone, Copy, Debug)]
 pub struct Audited {
     /// What the regulation asks, in its own few words: unique within it.
     pub name: &'static str,
@@ -22,7 +23,7 @@ impl Requirement for Audited {
         self.citation
     }
 
-    fn probe(&self, installation: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, installation: &'a dyn Installation) -> Finding<'a> {
         Finding::evidence(
             "Every Xmip program records what it does, every command with the identity that gave \
              it, and every failure, through xmip-core-audit; each record carries the digest of \
@@ -36,6 +37,7 @@ impl Requirement for Audited {
 /// Something kept for as long as a regulation says: a node reads no
 /// retention window (open problem 463), so always a gap, which the
 /// retention schedule and the archive close.
+#[derive(Clone, Copy, Debug)]
 pub struct Retained {
     /// What is kept, in a few words: unique within its regulation.
     pub name: &'static str,
@@ -56,7 +58,7 @@ impl Requirement for Retained {
         self.citation
     }
 
-    fn probe(&self, _: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, _: &'a dyn Installation) -> Finding<'a> {
         Finding::gap(
             format!("{} {NO_RETENTION_SAID}", self.asks),
             Vec::new(),

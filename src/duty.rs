@@ -6,6 +6,7 @@ use report::{Action, Finding, Installation, Requirement};
 /// A duty its regulation lays on the organization, which no node's
 /// configuration can show: always a gap, its one action saying what the
 /// organization does.
+#[derive(Clone, Copy, Debug)]
 pub struct Duty {
     /// What it asks, in a few words: unique within its regulation.
     pub name: &'static str,
@@ -26,7 +27,7 @@ impl Requirement for Duty {
         self.citation
     }
 
-    fn probe(&self, _: &dyn Installation) -> Finding {
+    fn probe<'a>(&'a self, _: &'a dyn Installation) -> Finding<'a> {
         Finding::gap(self.says, Vec::new(), vec![Action::outside(self.action)])
     }
 }
