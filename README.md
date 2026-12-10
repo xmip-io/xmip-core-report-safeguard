@@ -1,49 +1,31 @@
-# Xmip repository template — Rust
+# xmip-core-report-safeguard
 
-This repository is the starter snapshot for a Rust Xmip module repository. It is
-not a Xmip runtime capability.
+What several regulations ask alike, one probe each, every regulation
+giving its own citation and, where it names the requirement, its own name
+(ADR-0072, amendment 2026-12-09): NIS2, DORA, EHDS, EUCI,
+Säkerhetsskyddslagen and KSF, and GDPR its audit and PDL its second
+factor. One rule has one implementation, and a regulation added later
+cites it rather than writing it again.
 
-For a .NET 11 surface — the PowerShell module, the desktop graphical user
-interface (GUI) in .NET Multi-platform App UI (MAUI) or the Blazor web GUI
-— use
-[xmip-template-dotnet](https://github.com/xmip-io/xmip-template-dotnet)
-instead. Architecture decision record ADR-0014: those surfaces are .NET 11
-over the C application binary interface (ABI); the command line is Rust, on
-the runtime's traits (amendments 2026-10-12 and 2026-11-17).
+| Item | What it is |
+| --- | --- |
+| `Identified` | Unique identities: evidence behind the records `ADR-0009`, `ADR-0034` and `ADR-0063` |
+| `Roles` | Access by role: evidence behind each role list of `[operate]` that names anyone |
+| `SecondFactor` | Multifactor authentication: a gap closed where the operator's identity is held (open problem 464) |
+| `Audited` | What is logged, by the regulation's own name: evidence behind `[audit] storage` (ADR-0062, ADR-0070) |
+| `Retained` | What is kept, by the regulation's own name and period: a gap, a node reading no retention window (open problem 463) |
+| `Backup` | Backup and restore: a gap closed outside Xmip, behind `storage.nodes` |
+| `ApprovedCryptography` | Approved cryptography, by the authority the regulation names: a gap closed outside Xmip |
+| `Patched` | Security updates: a gap behind the record `ADR-0045`, each release checked outside Xmip (open problem 280) |
+| `Duty` | A duty the regulation's subject carries, by its name: a gap closed outside Xmip |
+| `tests.rs` | Every state of every probe |
 
-A repository generated from this template has independent history. Later
-template changes do not rewrite generated repositories, but for one file:
-`.github/workflows/verify.yml`, which `Sync-XmipEstate -Workflow` writes from
-here into every module, and `test/Workflow.Test.ps1` in the estate holds the
-same.
+The exposure requirements are `xmip-core-report-exposure`'s, and
+encryption in transit `xmip-core-report`'s.
 
-## Before implementation
-
-Follow [TEMPLATE_SETUP.md](TEMPLATE_SETUP.md), and item 3 first. The new
-repository must be classified and declared in the authoritative Xmip
-architecture manifest before its responsibility or dependencies are treated as
-accepted architecture.
-
-## Building
-
-A module builds only inside the Xmip estate. Mounted there, it is a member of
-the estate's one Cargo workspace and takes its version, edition, license,
-publish setting and lints from the estate's root `Cargo.toml`, and its
-toolchain from the root's `rust-toolchain.toml` (ADR-0016, amendment
-2026-11-27); it writes its own only where it differs.
-
-## Shared governance
-
-Repository-specific licensing remains explicit in [LICENSE](LICENSE).
-Contribution, security, support, issue and pull-request defaults are inherited
-from [xmip-io/.github](https://github.com/xmip-io/.github) when they are
-not overridden locally.
+`architecture.toml` carries the maturity.
 
 ## Verification
 
 The included workflow is manual-only and calls the versioned shared workflow at
-`xmip-io/.github@v1`. It does not run on pushes, pull requests or a
-schedule.
-
-The ordered stages are formatting, semantic analysis, linting, compilation and
-linking, and test execution. Packaging and publishing are not configured.
+`xmip-io/.github@v1`.

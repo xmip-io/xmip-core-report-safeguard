@@ -1,21 +1,20 @@
 [package]
-name = "xmip-template-rust"
+name = "xmip-core-report-safeguard"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/xmip-io/xmip-template-rust"
-description = "Starter template for a Rust Xmip module repository."
+repository = "https://github.com/xmip-io/xmip-core-report-safeguard"
+description = "The safeguards more than one regulation asks of an installation: what is audited and how long it is kept, who is known and holds which role, a second factor, backup, security updates, approved cryptography and duties carried outside Xmip, each probed once for every regulation module that cites it (ADR-0072, amendment 2026-12-09). A xmip-core-report technology."
 publish.workspace = true
 
 [lib]
 path = "src/lib.rs"
 
-# Another estate crate is taken from the root's [workspace.dependencies], by
-# path, under the key the root holds for it, with what is this crate's own
-# beside it (TEMPLATE_SETUP.md, *Depending on another Xmip module*):
-#
-#     xmip-context = { workspace = true }
 [dependencies]
+# A Technology depends on its parent Capability, never the reverse
+# (repository-model.md): the Regulation and Requirement seam, what a Quest
+# probes, and what every regulation module reads (ADR-0072).
+report = { workspace = true }
 
 [lints]
 workspace = true
