@@ -155,3 +155,28 @@ fn the_approver_is_named_in_what_is_found_and_what_closes_it() {
         Action::Outside { says } if says.contains("the authority has")
     ));
 }
+
+#[test]
+fn optional_online_capability_does_not_claim_an_update_workflow_is_available() {
+    let composed = Composed::of("");
+    let probed = probed(&composed);
+    let updates = &probed
+        .requirement("Security updates")
+        .expect("found")
+        .finding;
+    assert_eq!(updates.state(), State::Gap);
+    assert!(updates.says().contains("screened media"));
+    assert!(updates.says().contains("approved sources"));
+    assert!(
+        updates
+            .says()
+            .contains("Internet access alone authorizes no update")
+    );
+    assert!(updates.says().contains("not built"));
+    assert!(
+        updates
+            .actions()
+            .iter()
+            .all(|action| matches!(action, Action::Outside { .. }))
+    );
+}

@@ -1,10 +1,9 @@
-//! Security updates: Xmip fetches none by itself, and the operator checks
-//! each release before installing it.
+//! Security updates: offline first, with optional approved software intake.
 
 use report::{Action, Behind, Finding, Installation, Requirement};
 
-/// Security updates applied. A gap: the operator installs each release,
-/// and checks that it is Xmip's outside Xmip (open problem 280).
+/// Security updates applied. Approved-node intake and distribution remain
+/// unbuilt (problem 673), as does release signing (problem 280).
 #[derive(Clone, Copy, Debug)]
 pub struct Patched {
     /// Where the regulation asks it.
@@ -22,10 +21,13 @@ impl Requirement for Patched {
 
     fn probe<'a>(&'a self, _: &'a dyn Installation) -> Finding<'a> {
         Finding::gap(
-            "Xmip fetches and applies no update by itself (ADR-0045): the installation's \
-             operator installs each Xmip release, and every update of the machines the nodes \
-             run on. A Xmip release carries no signature over it as a whole and no list of \
-             what it holds (open problem 280).",
+            "Offline first does not forbid updates (ADR-0045). The organization may use \
+             screened media or permit a designated online node to obtain software from \
+             approved sources, for itself and other nodes, after vetting and approval. \
+             Internet access alone authorizes no update. That intake and distribution \
+             workflow is not built (open problem 673). Today the operator installs reviewed \
+             releases by the organization's procedure. Release signing and the software \
+             inventory remain open (problem 280).",
             vec![Behind::Record("ADR-0045")],
             vec![
                 Action::outside(
