@@ -23,11 +23,8 @@ impl Requirement for Backup {
 
     fn probe<'a>(&'a self, installation: &'a dyn Installation) -> Finding<'a> {
         Finding::gap(
-            "A standby Storage node copies its primary's writes behind it (ADR-0056), so what \
-             the installation keeps outlives the loss of one machine. A standby is no backup: a \
-             mistake written on the primary is copied to each standby. Backing up the Storage \
-             nodes' databases, keeping the copies apart from them and testing their restore is \
-             done outside Xmip.",
+            "Replication can copy mistakes to every replica. A witness keeps writer grants, \
+             not a backup. Test restore separately using the configured database technology.",
             vec![Kept::of(installation).nodes],
             vec![Action::outside(
                 "Back up each Storage node's databases on a schedule, keep the copies apart from \
