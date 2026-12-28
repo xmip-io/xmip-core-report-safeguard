@@ -1,6 +1,8 @@
 //! What Xmip records of what happens, and how long it is kept.
 
-use report::kept::{NO_RETENTION_SAID, RETENTION_OUTSIDE, audit_storage};
+use std::time::Duration;
+
+use report::kept::{audit_kept, audit_kept_for, audit_storage, set_window};
 use report::{Action, Finding, Installation, Requirement};
 
 /// What happens logged: the audit every Xmip program keeps, each record
@@ -34,15 +36,17 @@ impl Requirement for Audited {
     }
 }
 
-/// Something kept for as long as a regulation says: a node reads no
-/// retention window (open problem 463), so always a gap, which the
-/// retention schedule and the archive close.
+/// The audit kept for as long as a regulation says: evidence where the
+/// node's `[retention] audit` is at least that long, a gap where it is
+/// shorter or says nothing.
 #[derive(Clone, Copy, Debug)]
 pub struct Retained {
     /// What is kept, in a few words: unique within its regulation.
     pub name: &'static str,
     /// Where the regulation says it.
     pub citation: &'static str,
+    /// How long at the least, or any period set in advance.
+    pub at_least: Option<Duration>,
     /// What the regulation asks kept, and for how long, in a sentence.
     pub asks: &'static str,
     /// What the organization keeps outside Xmip, in a sentence.
@@ -58,14 +62,15 @@ impl Requirement for Retained {
         self.citation
     }
 
-    fn probe<'a>(&'a self, _: &'a dyn Installation) -> Finding<'a> {
-        Finding::gap(
-            format!("{} {NO_RETENTION_SAID}", self.asks),
-            Vec::new(),
-            vec![
-                Action::outside(RETENTION_OUTSIDE),
-                Action::outside(self.keep),
-            ],
-        )
+    fn probe<'a>(&'a self, installation: &'a dyn Installation) -> Finding<'a> {
+        let behind = audit_kept(installation);
+        match audit_kept_for(installation, self.at_least) {
+            Ok(kept) => Finding::evidence(format!("{} {kept}", self.asks), behind),
+            Err(missing) => Finding::gap(
+                format!("{} {missing}", self.asks),
+                behind,
+                vec![set_window(self.at_least), Action::outside(self.keep)],
+            ),
+        }
     }
 }

@@ -13,7 +13,7 @@ cites it rather than writing it again.
 | `Roles` | Access by role: evidence behind each role list of `[operate]` that names anyone |
 | `SecondFactor` | Multifactor authentication: a gap closed where the operator's identity is held (open problem 464) |
 | `Audited` | What is logged, by the regulation's own name: evidence behind `[audit] storage` (ADR-0062, ADR-0070) |
-| `Retained` | What is kept, by the regulation's own name and period: a gap, a node reading no retention window (open problem 463) |
+| `Retained` | What is kept, by the regulation's own name and period: evidence where `[retention] audit` is at least that long, else a gap |
 | `Backup` | Backup and restore: a gap closed outside Xmip, behind `storage.nodes` |
 | `ApprovedCryptography` | Approved cryptography, by the authority the regulation names: a gap closed outside Xmip |
 | `Patched` | Security updates: a gap behind the record `ADR-0045`, each release checked outside Xmip (open problem 280) |

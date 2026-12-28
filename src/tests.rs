@@ -1,5 +1,8 @@
+use std::time::Duration;
+
 use report::fixture::{Composed, LOCATIONS, held_to_its_words};
-use report::kept::RETENTION_OUTSIDE;
+use report::kept::set_window;
+use report::quest::AtRest;
 use report::{Action, Behind, Probed, Regulation, Regulations, Requirement, State};
 
 use crate::{
@@ -17,6 +20,7 @@ const REQUIREMENTS: &[&dyn Requirement] = &[
     &Retained {
         name: "Logs kept a year",
         citation: "Article 2",
+        at_least: Some(Duration::from_hours(366 * 24)),
         asks: "Article 2 asks the logs kept a year.",
         keep: "Keep the logs a year.",
     },
@@ -113,8 +117,30 @@ fn a_retention_says_what_is_asked_and_both_ways_on() {
         kept.says()
             .starts_with("Article 2 asks the logs kept a year. ")
     );
-    assert_eq!(kept.actions()[0], Action::outside(RETENTION_OUTSIDE));
+    let year = Some(Duration::from_hours(366 * 24));
+    assert_eq!(kept.actions()[0], set_window(year));
     assert_eq!(kept.actions()[1], Action::outside("Keep the logs a year."));
+}
+
+#[test]
+fn a_window_as_long_as_asked_is_evidence_and_a_shorter_one_a_gap() {
+    let state = |tables: &str| {
+        let composed = Composed::of(tables);
+        let probed = probed(&composed);
+        let kept = probed.requirement("Logs kept a year").expect("found");
+        (kept.finding.state(), kept.finding.behind().len())
+    };
+    assert_eq!(
+        state("[retention]\naudit = \"366d\"\n"),
+        (State::Evidence, 1)
+    );
+    assert_eq!(state("[retention]\naudit = \"365d\"\n"), (State::Gap, 1));
+    assert_eq!(state(""), (State::Gap, 0));
+    let listed = Composed::of("[retention]\naudit = \"366d\"\n");
+    let listed = listed.kept("audit", AtRest::StorageNodes);
+    let probed = probed(&listed);
+    let kept = probed.requirement("Logs kept a year").expect("found");
+    assert_eq!(kept.finding.state(), State::Gap, "theirs to say");
 }
 
 #[test]
